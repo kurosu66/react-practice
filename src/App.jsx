@@ -51,7 +51,7 @@ function AppContent() {
     tasks: [],
     history: [],
   }
-  const [state, dispatch] = useLocalStorage(TasksReducer, initialState);
+  const [state, dispatch] = useLocalStorage('task-manager', TasksReducer, initialState);
 
   function handleToggleTasks(taskId, nextCompleted) {
     dispatch({

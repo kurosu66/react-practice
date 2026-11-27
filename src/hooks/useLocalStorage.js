@@ -1,20 +1,18 @@
 import { useReducer, useEffect } from 'react';
 
-export function useLocalStorage(reducer, initialState) {
+export function useLocalStorage(key, reducer, initialState) {
   const [state, dispatch] = useReducer(reducer, initialState, (defaultTasks) => {
-    const saved = localStorage.getItem('tasks');
-    return {
-      tasks: saved ? JSON.parse(saved) : defaultTasks.tasks,
-      history: [],
-    }
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : defaultTasks
   });
+
   useEffect(() => {
-    localStorage.setItem('tasks', JSON.stringify(state.tasks))
-  }, [state.tasks])
+    localStorage.setItem(key, JSON.stringify(state))
+  }, [key, state])
 
   useEffect(() => {
     function handleStorage(event) {
-      if (event.key === 'tasks' && event.newValue) {
+      if (event.key === key && event.newValue) {
         dispatch({ type: 'synced', tasks: JSON.parse(event.newValue) })
       }
     }
