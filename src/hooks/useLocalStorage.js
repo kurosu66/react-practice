@@ -1,7 +1,13 @@
 import { useReducer, useEffect } from 'react';
 
 export function useLocalStorage(key, reducer, initialState) {
-  const [state, dispatch] = useReducer(reducer, initialState, (defaultTasks) => {
+  function wrappedReducer(state, action) {
+    if (action.type === 'storageSynced') {
+      return action.state
+    }
+    return reducer(state, action)
+  }
+  const [state, dispatch] = useReducer(wrappedReducer, initialState, (defaultTasks) => {
     const saved = localStorage.getItem(key);
     return saved ? JSON.parse(saved) : defaultTasks
   });
@@ -13,11 +19,11 @@ export function useLocalStorage(key, reducer, initialState) {
   useEffect(() => {
     function handleStorage(event) {
       if (event.key === key && event.newValue) {
-        dispatch({ type: 'synced', tasks: JSON.parse(event.newValue) })
+        dispatch({ type: 'storageSynced', state: JSON.parse(event.newValue) })
       }
     }
-      window.addEventListener('storage', handleStorage);
-      return () => { window.removeEventListener('storage', handleStorage) };
-    }, []);
+    window.addEventListener('storage', handleStorage);
+    return () => { window.removeEventListener('storage', handleStorage) };
+  }, [key]);
   return [state, dispatch];
 }
